@@ -1,4 +1,4 @@
-const endpoint="https://PROJECT_REF.supabase.co/functions/v1/blindbox";
+const endpoint="https://nintikhoqfwcbxqsxrlt.supabase.co/functions/v1/blindbox";
 const $=id=>document.getElementById(id);
 let state,code,busy=false,timer;
 const words=[];
@@ -70,3 +70,4 @@ $("submit").onclick=()=>{
 $("draw").onclick=()=>request("draw");
 setInterval(()=>{if(state&&!state.keyword&&!document.hidden)request("status")},10000);
 render();
+
