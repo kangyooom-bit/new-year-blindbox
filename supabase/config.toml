@@ -1,0 +1,2 @@
+[functions.blindbox]
+verify_jwt = false

@@ -1,0 +1,6 @@
+.env*
+*.dpapi
+*seed.sql
+*codes.json
+node_modules/
+supabase/.temp/
