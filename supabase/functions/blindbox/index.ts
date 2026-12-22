@@ -1,14 +1,7 @@
-async function sha256(value: string) {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-
 const origin = Deno.env.get("SITE_ORIGIN");
 const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const endpoint = Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/blindbox_api";
-const known = ["INVALID_CODE","NOT_READY","ALREADY_SUBMITTED","ALREADY_DRAWN","DUPLICATE_WORD"];
+const endpoint = Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/blindbox_by_id";
+const known = ["INVALID_ID","NOT_READY","ALREADY_SUBMITTED","ALREADY_DRAWN","DUPLICATE_WORD"];
 let requests = 0, minute = 0;
 
 Deno.serve(async req => {
@@ -27,8 +20,8 @@ Deno.serve(async req => {
   if(!req.headers.get("content-type")?.startsWith("application/json") ||
     Number(req.headers.get("content-length") ?? Infinity)>4096) return fail("BAD_REQUEST");
   try {
-    const {code,action,words}=await req.json().catch(()=>null) ?? {};
-    if(typeof code!=="string" || !/^[a-f0-9]{32}$/.test(code)) return fail("INVALID_CODE",401);
+    const {participantId,action,words}=await req.json().catch(()=>null) ?? {};
+    if(!["suzhen","xiner","momo"].includes(participantId)) return fail("INVALID_ID");
     if(!["submit","draw","status"].includes(action)) return fail("BAD_REQUEST");
     let clean:string[]|null=null;
     if(action==="submit"){
@@ -38,11 +31,11 @@ Deno.serve(async req => {
       if(new Set(clean.map(w=>w.toLowerCase())).size!==clean.length) return fail("DUPLICATE_WORD");
     }
     const res=await fetch(endpoint,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
-      body:JSON.stringify({p_hash:await sha256(code),p_action:action,p_words:clean})});
+      body:JSON.stringify({p_id:participantId,p_action:action,p_words:clean})});
     const data=await res.json();
     if(!res.ok){
       if(data.code==="23505") return fail("CONFLICT",409);
-      if(known.includes(data.message)) return fail(data.message,data.message==="INVALID_CODE"?401:409);
+      if(known.includes(data.message)) return fail(data.message,data.message==="INVALID_ID"?401:409);
       return fail("SERVER_ERROR",503);
     }
     const {me,submitted,completed,keyword}=data;

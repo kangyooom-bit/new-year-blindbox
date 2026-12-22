@@ -31,25 +31,25 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .result strong{font-size:25px;display:block;margin:8px}
 .notice{grid-column:1/-1;text-align:center;font-size:11px;color:#ad8b75}
 @media(max-width:700px){.wrap{padding:10px;margin:8px auto}main{grid-template-columns:1fr;padding:13px}.panel{padding:16px}.notice{grid-column:auto}}
-input{font-size:16px}input:focus{outline:2px solid var(--red)}.person{cursor:default}.avatar{max-width:100%;height:auto;aspect-ratio:1}.chip,.result{overflow-wrap:anywhere;color:var(--ink)}#msg:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:6%;background:#783d2d;color:white;padding:14px;border-radius:14px;width:min(90%,400px);text-align:center}@media(prefers-reduced-motion:no-preference){.open{animation:unwrap .55s ease-out}@keyframes unwrap{from{opacity:0;transform:scale(.8) rotate(-4deg)}}}</style></head>
+input{font-size:16px}input:focus{outline:2px solid var(--red)}.person:disabled{cursor:default;opacity:1}.person.active{box-shadow:0 0 0 2px #e7b692}.choosing .panel:first-child{grid-column:1/-1;width:min(100%,480px);margin:auto}.choosing .panel:nth-child(2){display:none}.avatar{max-width:100%;height:auto;aspect-ratio:1}.chip,.result{overflow-wrap:anywhere;color:var(--ink)}#msg:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:6%;background:#783d2d;color:white;padding:14px;border-radius:14px;width:min(90%,400px);text-align:center}@media(prefers-reduced-motion:no-preference){.open{animation:unwrap .55s ease-out}@keyframes unwrap{from{opacity:0;transform:scale(.8) rotate(-4deg)}}}</style></head>
 <body><div class="wrap"><div class="shell">
 <img class="hero" src="hero.png" alt="三个女孩走向新年礼物小屋的水彩绘本插画">
-<main>
+<main class="choosing">
 <section class="panel">
 <h1>🎀 把秘密放进礼物盒</h1>
-<p>用自己的参与码打开小屋，写下 3–5 个新年心愿。</p>
+<p>点一下自己的头像，再确认进入小屋。</p>
 <div class="people" id="people">
-<div class="person" data-id="suzhen"><img class="avatar" src="suzhen.png" alt="素珍的绘本背影"><b>素珍</b></div>
-<div class="person" data-id="xiner"><img class="avatar" src="xiner.png" alt="欣儿的绘本背影"><b>欣儿</b></div>
-<div class="person" data-id="momo"><img class="avatar" src="momo.png" alt="沫沫的绘本背影"><b>沫沫</b></div>
+<button type="button" class="person" data-id="suzhen"><img class="avatar" src="suzhen.png" alt="素珍的绘本背影"><b>素珍</b></button>
+<button type="button" class="person" data-id="xiner"><img class="avatar" src="xiner.png" alt="欣儿的绘本背影"><b>欣儿</b></button>
+<button type="button" class="person" data-id="momo"><img class="avatar" src="momo.png" alt="沫沫的绘本背影"><b>沫沫</b></button>
 </div>
-<form id="login"><input type="password" id="code" aria-label="参与码" autocomplete="off" placeholder="粘贴你的专属参与码" required><div class="row"><button class="primary">进入礼物小屋</button></div></form><div id="edit" hidden><div class="status" id="count"></div>
+<form id="login"><div class="row"><button class="primary" disabled>确认进入</button></div></form><div id="edit" hidden><div class="status" id="count"></div>
 <div class="progress"><i id="bar"></i></div>
 <input id="word" aria-label="关键词" placeholder="写下一个关键词，最多 20 字">
 <div class="row"><button class="primary" id="add">放进礼物盒</button></div>
 <div class="chips" id="chips"></div>
 <div class="row"><button class="secondary" id="submit">封存我的关键词</button></div>
-<div class="status" id="submitStatus">点词可移除，封存后不能修改。</div></div><p id="sealed"></p><button class="secondary" hidden id="exit">退出小屋</button>
+<div class="status" id="submitStatus">点词可移除，封存后不能修改。</div></div><p id="sealed"></p><button class="secondary" hidden id="exit">切换身份</button>
 </section>
 <section class="panel">
 <h1>🎁 新年盲盒开奖</h1>
@@ -58,8 +58,8 @@ input{font-size:16px}input:focus{outline:2px solid var(--red)}.person{cursor:def
 <div class="progress"><i id="allBar"></i></div>
 <div class="result" id="result"><span>✨</span><strong>礼物还在准备中</strong><span class="status">等三份心意集齐，再一起开奖吧。</span></div>
 <div class="row"><button class="primary" id="draw" disabled>拆开我的盲盒</button></div>
-<p class="status">换设备后，用同一参与码就能找回你的好运。</p>
+<p class="status">换设备后，再选自己的头像就能找回好运。</p>
 </section>
 <div class="notice">新年好运盲盒 · 三个女孩的秘密礼物计划 ♡</div>
 </main><div role="status" id="msg"></div></div></div>
-<script src="app.js"></script></body></html>
+<script src="app.js?v=avatar1"></script></body></html>

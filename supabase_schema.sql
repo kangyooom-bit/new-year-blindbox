@@ -126,15 +126,15 @@ revoke all on public.participants,public.keywords,public.draws from service_role
 create unique index if not exists unique_box_word on public.keywords(lower(btrim(word)));
 create unique index if not exists unique_box_drawer on public.keywords(drawn_by);
 
-create or replace function public.blindbox_api(p_hash text,p_action text,p_words text[])
+create or replace function public.blindbox_by_id(p_id text,p_action text,p_words text[])
 returns jsonb language plpgsql security definer
 set search_path = pg_catalog, public, pg_temp as $$
 declare
   who uuid;
   result jsonb;
 begin
-  select id into who from public.participants where access_code_hash=p_hash for update;
-  if not found then raise exception 'INVALID_CODE'; end if;
+  select id into who from public.participants where display_name=case p_id when 'suzhen' then '素珍' when 'xiner' then '欣儿' when 'momo' then '沫沫' end for update;
+  if not found then raise exception 'INVALID_ID'; end if;
   if p_action='submit' then
     perform public.submit_keywords(who,p_words);
   elsif p_action='draw' then
@@ -150,6 +150,6 @@ begin
   return result;
 end;
 $$;
-revoke all on function public.blindbox_api(text,text,text[]) from public,anon,authenticated;
-grant execute on function public.blindbox_api(text,text,text[]) to service_role;
+revoke all on function public.blindbox_by_id(text,text,text[]) from public,anon,authenticated;
+grant execute on function public.blindbox_by_id(text,text,text[]) to service_role;
 commit;
