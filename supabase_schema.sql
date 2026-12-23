@@ -74,47 +74,52 @@ begin
 end;
 $$;
 
-create or replace function public.draw_one_keyword(p_participant_id uuid)
-returns table(keyword text)
-language plpgsql
-security definer
-set search_path = pg_catalog, public, pg_temp
-as $$
+-- drawn_by stores a sealed allocation. Only draws records a reveal.
+create unique index if not exists unique_box_author
+  on public.keywords(participant_id) where drawn_by is not null;
+
+create or replace function public.seal_cycle()
+returns void language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp as $$
 declare
-  v_all_submitted boolean;
-  v_existing_keyword text;
-  v_keyword_id uuid;
-  v_word text;
+  ids uuid[];
+  step integer;
+  chosen uuid;
 begin
-  -- 同一参与者并发点击时串行化，保证每人最多抽一次。
-  perform 1 from participants where id = p_participant_id for update;
+  select array_agg(id order by id) into ids from public.participants where submitted_at is not null;
+  if cardinality(ids) is distinct from 3 then return; end if;
+  if exists(select from public.keywords where drawn_by is not null) then
+    if (select count(*) from public.keywords where drawn_by is not null) <> 3 then
+      raise exception 'INCOMPLETE_LEGACY_ALLOCATION';
+    end if;
+    return;
+  end if;
+  step := case when random() < 0.5 then 1 else 2 end;
+  for i in 1..3 loop
+    select k.id into strict chosen from public.keywords k
+    where k.participant_id = ids[1 + ((i-1+step)%3)]
+    order by random() limit 1;
+    update public.keywords set drawn_by=ids[i] where id=chosen;
+  end loop;
+end;
+$$;
+revoke all on function public.seal_cycle() from public,anon,authenticated,service_role;
+
+create or replace function public.draw_one_keyword(p_participant_id uuid)
+returns table(keyword text) language plpgsql security definer
+set search_path = pg_catalog, public, pg_temp as $$
+declare
+  selected public.keywords%rowtype;
+begin
+  perform 1 from public.participants where id=p_participant_id for update;
   if not found then raise exception 'PARTICIPANT_NOT_FOUND'; end if;
-
-  select count(*) = 3 and bool_and(submitted_at is not null)
-    into v_all_submitted from participants;
-  if not coalesce(v_all_submitted, false) then raise exception 'NOT_READY'; end if;
-
-  select k.word into v_existing_keyword
-  from draws d join keywords k on k.id = d.keyword_id
-  where d.participant_id = p_participant_id;
-
-  if v_existing_keyword is not null then
+  if exists(select from public.draws where participant_id=p_participant_id) then
     raise exception 'ALREADY_DRAWN';
   end if;
-
-  select id, word into v_keyword_id, v_word
-  from keywords
-  where participant_id <> p_participant_id and drawn_by is null
-  order by random()
-  limit 1
-  for update skip locked;
-
-  if v_keyword_id is null then raise exception 'NO_ELIGIBLE_KEYWORD'; end if;
-
-  update keywords set drawn_by = p_participant_id where id = v_keyword_id;
-  insert into draws(participant_id, keyword_id) values (p_participant_id, v_keyword_id);
-
-  return query select v_word;
+  select * into selected from public.keywords where drawn_by=p_participant_id;
+  if not found then raise exception 'NOT_READY'; end if;
+  insert into public.draws(participant_id,keyword_id) values(p_participant_id,selected.id);
+  return query select selected.word;
 end;
 $$;
 
@@ -133,10 +138,15 @@ declare
   who uuid;
   result jsonb;
 begin
+  -- Lock all three in the same order before checking submission state.
+  if p_action='submit' then
+    perform id from public.participants order by id for update;
+  end if;
   select id into who from public.participants where display_name=case p_id when 'suzhen' then '素珍' when 'xiner' then '欣儿' when 'momo' then '沫沫' end for update;
   if not found then raise exception 'INVALID_ID'; end if;
   if p_action='submit' then
     perform public.submit_keywords(who,p_words);
+    perform public.seal_cycle();
   elsif p_action='draw' then
     perform public.draw_one_keyword(who);
   elsif p_action is distinct from 'status' then

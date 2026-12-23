@@ -10,3 +10,6 @@ POST blindbox，发送 participantId（suzhen、xiner、momo）、action（statu
 ## 维护
 GitHub Pages 发布 main 的 /docs。Supabase 使用原项目，SITE_ORIGIN 为 https://kangyooom-bit.github.io。仅在服务端读取 SUPABASE_SERVICE_ROLE_KEY。更新函数用 supabase functions deploy blindbox --no-verify-jwt。已有项目保留原参与者，禁止重置表或重新初始化数据。
 Node 24 安装 @electric-sql/pglite@0.6.4 后运行 node tests/run.mjs，使用隔离内存数据库。正式环境只用 status 验证。
+
+## 三人循环
+旧头像版使用 cycle_migration.sql 升级。第三人封存时在同一事务内随机选一个方向，按作者各随机选一词，以 keywords.drawn_by 保存接收者。draws 只记录揭晓，状态查询仅返回当前头像已揭晓的词。测试覆盖两个方向、六种投稿顺序、六种揭晓顺序，使用独立内存库和模拟时钟。头像自选无法防止冒选。
