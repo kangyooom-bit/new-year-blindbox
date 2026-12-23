@@ -1,0 +1,50 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:radial-gradient(#fff8 1px,transparent 2px) 0 0/22px 22px,#f5e6d6;color:#753f2d;font:15px/1.55 "Microsoft Yahei",sans-serif}
+main{max-width:560px;margin:auto;background:#fffaf0;box-shadow:0 12px 60px #71341524;overflow:hidden}
+.scene{aspect-ratio:1.51;overflow:hidden;position:relative}
+.scene:after{content:"";position:absolute;inset:85% 0 0;background:linear-gradient(transparent,#fffaf0)}
+#hero{width:100%;display:block}
+article{padding:18px clamp(16px,5vw,34px) 28px;text-align:center}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{color:#a25132;font-size:13px;letter-spacing:1px;justify-content:center}
+h1{font:700 clamp(21px,5vw,26px)/1.4 "STKaiti","KaiTi",serif;margin:12px 0 6px}
+p{margin:4px 0 16px;font-size:14px;color:#8c5a43}
+button,a,input{font:inherit;border:0;border-radius:14px;padding:11px;background:#f7e7d1;color:inherit;cursor:pointer}
+button{font-weight:600;transition:transform .22s,box-shadow .22s}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{cursor:default}
+.people,#friends,.slots{display:flex;justify-content:space-between;gap:10px}
+.person{width:31%;padding:10px 2px;background:#fff3e1;border:1px solid #e7c7a6;border-radius:44% 44% 18px 18px}
+.avatar{display:block;width:85%;max-width:105px;aspect-ratio:1;object-fit:cover;object-position:center 26%;border-radius:50%;margin:0 auto 6px;border:3px solid #fff}
+.person.active,.person:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 0 0 2px #bf563e,0 7px 14px #984b2b25;background:#ffe2c3}
+.primary,#add,a{background:#b64830;color:#fffaf1;box-shadow:0 3px #90331f}
+.primary{width:100%;border-radius:28px;margin:16px 0 4px;letter-spacing:1px;padding:13px}
+.primary:disabled,#add:disabled{background:#e7cbbc;color:#804635;box-shadow:none}
+.fine{font-size:12px;margin:16px 0 0}
+.playing .scene{display:none}
+.playing header{justify-content:space-between}
+#exit,.chip{font-size:13px;padding:7px 12px;border-radius:20px}
+#edit{background:#fff0da;border:1px dashed #d39871;padding:16px;border-radius:20px;box-shadow:inset 0 5px #ecc29b}
+#word{min-width:0;flex:1;background:white;border:1px solid #e6c3a4;cursor:text;font-size:16px}
+.slots{margin:10px 0 15px}
+.slots span{width:19%;border-radius:10px;background:#fffcf5;font-size:23px;color:#dbb58e;padding:4px 0}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#fffaf4;overflow-wrap:anywhere}
+.progress{margin:24px 0 12px;padding-top:16px;border-top:1px dashed #dfb897}
+#friends div{flex:1;font-size:13px}#friends img{width:54px}
+small{display:block;color:#926451}.done{color:#42705c;font-weight:bold}
+#parcel{margin:55px auto 20px;width:115px;height:80px;border-radius:6px 6px 14px 14px;background:linear-gradient(90deg,#ebac67 40%,#bc4533 40% 60%,#ebac67 60%);box-shadow:0 7px 0 #89452014;position:relative}
+#parcel b{color:white;line-height:85px}
+.lid{position:absolute;top:-10px;left:-7px;width:129px;height:23px;border-radius:6px;background:linear-gradient(90deg,#f4be79 40%,#b64430 40% 60%,#f4be79 60%);box-shadow:0 4px #9c432427}
+.lid i{position:absolute;left:50%}
+.lid i:before,.lid i:after{content:"";position:absolute;bottom:0;width:26px;height:17px;border:7px solid #c04d36;border-radius:50% 50% 0 50%;right:0;transform:rotate(18deg)}
+.lid i:after{left:0;transform:scaleX(-1) rotate(18deg)}
+.seal .lid{animation:close .45s both}.seal i{animation:tie .35s .4s both}.unwrap .lid{animation:close .65s reverse both}
+@keyframes close{from{transform:translateY(-44px) rotate(-9deg);opacity:0}}
+@keyframes tie{from{transform:scale(0)}75%{transform:scale(1.2)}}
+canvas,dialog img{width:min(100%,320px);border-radius:18px;box-shadow:0 6px 22px #7e3b2726}
+dialog{border:none;border-radius:20px;text-align:center;background:#fffaf0;color:inherit;max-width:94vw}
+dialog::backdrop{background:#44231788}
+#msg:not(:empty){position:fixed;bottom:6%;left:50%;transform:translateX(-50%);background:#753e2e;color:white;padding:14px;border-radius:15px;width:min(90%,400px);text-align:center}
+@media(min-width:860px){body{display:grid;min-height:100vh;place-items:center;padding:20px}main{width:100%;max-width:1120px;display:grid;grid-template-columns:54% 46%;border-radius:30px;align-items:center}.playing .scene{display:block}.scene{aspect-ratio:auto;align-self:stretch;background:#f9e3ca;display:grid;align-content:center}.scene:after{display:none}#hero{clip-path:inset(0 0 34%);margin-bottom:-36%}article{padding:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -23,7 +23,7 @@ async function call(i,action,words){
  Date.now=()=>++tick*60000; const body=JSON.stringify({participantId:["suzhen","xiner","momo"][i]??"unknown",action,words});
  const r=await handler(new Request("https://test.invalid",{body,method:"POST",headers:{origin:"https://test.invalid","content-type":"application/json","content-length":String(Buffer.byteLength(body))}}));
  const data=await r.json();
- assert.deepEqual(Object.keys(data).sort(),r.ok?["completed","keyword","me","submitted"]:["error"]);
+ assert.deepEqual(Object.keys(data).sort(),r.ok?["completed","keyword","me","progress","submitted"]:["error"]);
  return data;
 }
 
@@ -34,7 +34,7 @@ for(let i=0;i<3;i++){
  if(i===1)assert.equal((await call(i,"submit",["0a","x","y"])).error,"CONFLICT");
  for(const k of [2,0,1]){
    const s=await call(k,"status");
-   assert.deepEqual(s,{me:names[k],submitted:k<i,completed:i,keyword:null});
+   assert.deepEqual(s,{me:names[k],submitted:k<i,completed:i,keyword:null,progress:Object.fromEntries(names.map((n,j)=>[n,j<i]))});
  }
  const w=["a","b","c"].map(x=>i+x);
  assert.equal((await call(i,"submit",w)).completed,i+1);

@@ -38,7 +38,7 @@ Deno.serve(async req => {
       if(known.includes(data.message)) return fail(data.message,data.message==="INVALID_ID"?401:409);
       return fail("SERVER_ERROR",503);
     }
-    const {me,submitted,completed,keyword}=data;
-    return Response.json({me,submitted,completed,keyword},{headers});
+    const {me,submitted,completed,keyword,progress}=data;
+    return Response.json({me,submitted,completed,keyword,progress},{headers});
   }catch{return fail("SERVER_ERROR",503)}
 });

@@ -13,3 +13,6 @@ Node 24 安装 @electric-sql/pglite@0.6.4 后运行 node tests/run.mjs，使用�
 
 ## 三人循环
 旧头像版使用 cycle_migration.sql 升级。第三人封存时在同一事务内随机选一个方向，按作者各随机选一词，以 keywords.drawn_by 保存接收者。draws 只记录揭晓，状态查询仅返回当前头像已揭晓的词。测试覆盖两个方向、六种投稿顺序、六种揭晓顺序，使用独立内存库和模拟时钟。头像自选无法防止冒选。
+
+## V1.1
+已有循环版只执行 progress_migration.sql，再部署 Edge Function。progress 仅包含昵称与封存标记。绘本纪念卡在浏览器本地生成，下载或长按保存 PNG。未封存的草稿不会跨刷新保存。

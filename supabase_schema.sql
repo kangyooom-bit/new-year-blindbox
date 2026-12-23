@@ -154,6 +154,7 @@ begin
   end if;
   select jsonb_build_object(
     'me',p.display_name,'submitted',p.submitted_at is not null,
+    'progress',(select jsonb_object_agg(display_name,submitted_at is not null) from public.participants),
     'completed',(select count(*) from public.participants where submitted_at is not null),
     'keyword',(select k.word from public.draws d join public.keywords k on k.id=d.keyword_id where d.participant_id=who)
   ) into result from public.participants p where p.id=who;
