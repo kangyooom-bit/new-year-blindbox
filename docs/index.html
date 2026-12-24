@@ -7,7 +7,7 @@
 <body><main>
 <div class="scene"><img id="hero" src="hero.png" alt="新年好运盲盒 · 三个女孩走向雪中的礼物铺"></div>
 <article>
-<header><span>✧　2027 · 新年礼物铺　✧</span><button hidden id="exit">切换身份</button></header>
+<header><span>✧　2027 · 新年礼物铺　✧</span><button hidden id="exit">退出</button></header>
 <section id="choose">
 <h1>今天，谁来挑礼物？</h1>
 <p id="hello" aria-live="polite">点一点你的背影，认领自己的礼物盒。</p>
@@ -17,7 +17,7 @@
 <button type="button" class="person" data-id="momo"><img class="avatar" src="momo.png" alt="沫沫的绘本背影"><b>沫沫</b></button>
 </div>
 <form id="login"><div class="row"><button class="primary" disabled>确认进入</button></div></form>
-<p class="fine">写下 3–5 个词　·　三人集齐　·　拆一份好运</p></section>
+<p class="fine">请使用自己的专属链接查看礼物，请勿转发。</p></section>
 <section hidden id="game">
 <h1 id="title"></h1><p id="hint" aria-live="polite"></p>
 <div id="parcel" aria-hidden="true"><div class="lid"><i></i></div><b>♥</b></div>
@@ -28,11 +28,11 @@
 <div id="chips"></div>
 <button class="primary" id="submit">系上丝带，封存礼物</button></div>
 <button class="primary" hidden id="draw">拆开我的盲盒</button>
-<div hidden id="result"><canvas width="960" height="1200" id="card"></canvas><button class="primary" id="save">保存纪念卡</button></div>
+<div hidden id="result"><canvas width="960" height="1200" id="card"></canvas><p id="author" aria-live="polite"></p><button id="owner">揭晓关键词主人</button><button class="primary" id="save">保存纪念卡</button></div>
 <div class="line progress"><b>我们的礼物</b><span id="allStatus"></span></div>
 <div id="friends"></div>
 </section>
 </article></main>
 <div id="msg" role="status"></div>
 <dialog id="preview"><img alt="关键词纪念卡"><p>也可以长按图片保存</p><a id="download">下载 PNG</a><button onclick="this.closest('dialog').close()">关闭</button></dialog>
-<script src="app.js?v=11"></script></body></html>
+<script src="app.js?v=12"></script></body></html>

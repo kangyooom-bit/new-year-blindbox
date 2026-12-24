@@ -1,18 +1,7 @@
-# 新年好运盲盒
+# 新年好运盲盒 V1.2
 
-https://kangyooom-bit.github.io/new-year-blindbox/
+已完成抽取的三人活动。通过本人专属链接进入，凭据从地址片段读入当前标签页后移除。请勿分享链接或共用浏览器会话，退出后需重新打开专属链接。通用网址和昵称不能访问结果。旧版的头像自选入口已停用。
 
-点头像，确认身份。当前标签页用 sessionStorage 记住选择，切换身份会清空本地草稿。熟人自选模式，知道网址的人可以代选、投稿、查看或消耗对应的抽取机会。请只在三人之间分享。
+status 仅返回本人结果和集体投稿状态。owner 需同一凭据及三条揭晓记录，仅返回该关键词作者昵称。刷新通过会话中的已查看标记重新请求。三人循环只有两种，知道自己一对就可以推断其余方向。
 
-## 服务端
-POST blindbox，发送 participantId（suzhen、xiner、momo）、action（status、submit、draw），投稿时附 words 数组。数据库函数 blindbox_by_id 根据固定昵称对应原 UUID，沿用原事务、行锁和唯一约束。返回本人昵称、投稿标记、已完成人数、本人结果。旧摘要字段仅为兼容已有表保留，入口不再使用。全局关键词按 NFKC、去首尾空白及数据库 lower 去重。
-
-## 维护
-GitHub Pages 发布 main 的 /docs。Supabase 使用原项目，SITE_ORIGIN 为 https://kangyooom-bit.github.io。仅在服务端读取 SUPABASE_SERVICE_ROLE_KEY。更新函数用 supabase functions deploy blindbox --no-verify-jwt。已有项目保留原参与者，禁止重置表或重新初始化数据。
-Node 24 安装 @electric-sql/pglite@0.6.4 后运行 node tests/run.mjs，使用隔离内存数据库。正式环境只用 status 验证。
-
-## 三人循环
-旧头像版使用 cycle_migration.sql 升级。第三人封存时在同一事务内随机选一个方向，按作者各随机选一词，以 keywords.drawn_by 保存接收者。draws 只记录揭晓，状态查询仅返回当前头像已揭晓的词。测试覆盖两个方向、六种投稿顺序、六种揭晓顺序，使用独立内存库和模拟时钟。头像自选无法防止冒选。
-
-## V1.1
-已有循环版只执行 progress_migration.sql，再部署 Edge Function。progress 仅包含昵称与封存标记。绘本纪念卡在浏览器本地生成，下载或长按保存 PNG。未封存的草稿不会跨刷新保存。
+从 V1.1 升级只执行 owner_migration.sql，再部署 blindbox 和 docs。不得初始化已有正式数据。Node 24 安装 @electric-sql/pglite@0.6.4 后运行 node tests/run.mjs，使用独立内存数据库。

@@ -19,11 +19,11 @@ globalThis.fetch=async (_,opts)=>{
  catch(e){return Response.json({message:e.message,code:e.code},{status:400})}
 };
 await import("../supabase/functions/blindbox/index.ts");
-async function call(i,action,words){
- Date.now=()=>++tick*60000; const body=JSON.stringify({participantId:["suzhen","xiner","momo"][i]??"unknown",action,words});
+async function call(i,action,words,ticket=codes[i]){
+ Date.now=()=>++tick*60000; const body=JSON.stringify({ticket,participantId:["suzhen","xiner","momo"][i]??"unknown",action,words});
  const r=await handler(new Request("https://test.invalid",{body,method:"POST",headers:{origin:"https://test.invalid","content-type":"application/json","content-length":String(Buffer.byteLength(body))}}));
  const data=await r.json();
- assert.deepEqual(Object.keys(data).sort(),r.ok?["completed","keyword","me","progress","submitted"]:["error"]);
+ assert.deepEqual(Object.keys(data).sort(),r.ok?action==="owner"?["owner"]:["completed","keyword","me","progress","submitted"]:["error"]);
  return data;
 }
 
@@ -52,7 +52,7 @@ for(let i=0;i<3;i++){
 assert.equal(seen.size,3);
 assert.equal(new Set([...seen].map(w=>w[0])).size,3);
 await db.exec("reset role; truncate participants,keywords,draws;");
-for(const [i,n] of names.entries())await db.query("insert into participants(display_name,access_code_hash) values ($1,$2)",[n,codes[i]]);
+for(const [i,n] of names.entries())await db.query("insert into participants(display_name,access_code_hash) values ($1,$2)",[n,createHash("sha256").update(codes[i]).digest("hex")]);
 await db.exec("set role service_role; begin; savepoint empty_box");
 const orders=["012","021","102","120","201","210"].map(x=>[...x].map(Number));
 let cases=0;
@@ -79,10 +79,23 @@ for(const submit of orders){
    const revealed=[null,null,null];
    for(const i of order){
     for(const k of order)assert.equal((await call(k,"status")).keyword,revealed[k]);
+    await db.exec("savepoint before_owner");
+    assert.equal((await call(i,"owner")).error,"NOT_READY");
+    await db.exec("rollback to before_owner");
     revealed[i]=expected[i];
     assert.equal((await call(i,"draw")).keyword,expected[i]);
     await db.exec("savepoint retry"); assert.equal((await call(i,"draw")).error,"ALREADY_DRAWN"); await db.exec("rollback to retry");
     assert.equal((await call(i,"status")).keyword,expected[i]);
+   }
+   for(const k of order){
+     assert.equal((await call(k,"owner")).owner,names[Number(expected[k][0])]);
+     for(const j of order.filter(j=>j!==k)){
+       for(const action of ["status","owner"]){
+         await db.exec("savepoint denied");
+         assert.equal((await call(j,action,null,codes[k])).error,"INVALID_ID");
+         await db.exec("rollback to denied");
+       }
+     }
    }
    cases++;
   }

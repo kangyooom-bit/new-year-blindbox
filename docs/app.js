@@ -2,11 +2,25 @@ const endpoint="https://nintikhoqfwcbxqsxrlt.supabase.co/functions/v1/blindbox";
 const $=id=>document.getElementById(id);
 let state,participantId,busy=false,timer;
 const words=[];
+const accessKey="blindbox.private.v1";
+let ticket="",owner="",restoring=false;
+const link=location.hash.slice(1).match(/^(suzhen|xiner|momo).([a-f0-9]{32})$/);
+if(link){
+ history.replaceState(null,"",location.pathname+location.search);
+ try{
+   sessionStorage.removeItem("blindbox.identity");
+   sessionStorage.setItem(accessKey,link[0]);
+ }catch{}
+}
+let access=link;
+try{access??=sessionStorage.getItem(accessKey)?.match(/^(suzhen|xiner|momo).([a-f0-9]{32})$/)}catch{}
+if(access){participantId=access[1];ticket=access[2]}
+
 const avatars=[...document.querySelectorAll(".person")];
 const sessionKey="blindbox.identity";
 const selected=()=>avatars.find(b=>b.dataset.id===participantId);
 avatars.forEach(b=>b.onclick=()=>{
- if(!busy&&!state){participantId=b.dataset.id;render()}
+ if(!access)return message("请从自己的专属链接进入。"); if(!busy&&!state&&b.dataset.id===access[1]){participantId=b.dataset.id;render()}
 });
 function message(t){
  clearTimeout(timer);
@@ -16,12 +30,12 @@ function message(t){
 function render(){
  const n=words.length;
  const person=selected();
- $("hello").textContent=person?person.textContent+"，欢迎来小屋挑一份新年好运！":"点一点你的背影，认领自己的礼物盒。";
+ $("hello").textContent=person?person.textContent+"，欢迎来小屋挑一份新年好运！":"三份礼物都拆开后，就能揭晓关键词主人。";
  const enter=$("login").querySelector("button");
  enter.disabled=busy||!person;
  enter.textContent=busy?"正在进入…":person?"确认，我是"+person.textContent:"确认进入";
  avatars.forEach(b=>{
-   b.disabled=busy||!!state;
+   b.disabled=busy||!!state||!!access&&b.dataset.id!==access[1];
    b.classList.toggle("active",b===person);
    b.setAttribute("aria-pressed",String(b===person));
  });
@@ -48,6 +62,9 @@ function render(){
  $("parcel").hidden=!submitted||!!keyword;
  $("draw").hidden=!ready||!!keyword;$("draw").disabled=busy;
  $("result").hidden=!keyword;
+ $("owner").hidden=!!owner;
+ $("owner").disabled=busy;
+ $("author").textContent=owner?"这个词来自 "+owner+" ♡":"";
  if(keyword)paint(me,keyword);
  $("allStatus").textContent=completed+" / 3 已封存";
  $("friends").replaceChildren(...avatars.map(b=>{
@@ -79,18 +96,24 @@ $("save").onclick=()=>{
  $("preview").showModal();
 };
 let refreshing=false;
-const errors={INVALID_ID:"请重新选择头像。",NOT_READY:"再等等，还有心意在路上。",CONFLICT:"这组词有重复，请换一组再试。",INVALID_WORDS:"请写 3–5 个词，每个最多 20 字。",DUPLICATE_WORD:"请移除重复的词。",BUSY:"小屋有点忙，请稍后再试。"};
+const errors={INVALID_ID:"请使用本人专属链接。",NOT_READY:"等三个人都拆开盲盒后再来吧。",CONFLICT:"这组词有重复，请换一组再试。",INVALID_WORDS:"请写 3–5 个词，每个最多 20 字。",DUPLICATE_WORD:"请移除重复的词。",BUSY:"小屋有点忙，请稍后再试。"};
 async function request(action){
  if(busy||!selected())return; if(refreshing){if(action!=="status")message("正在同步，请稍后再点一次。");return}
  if(endpoint.includes("PROJECT_REF"))return message("小屋尚未连接服务器，暂未开放。");
  const background=action==="status"&&!!state; if(background)refreshing=true;else{busy=true;render()}
  try{
    const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({action,participantId,words:action==="submit"?words:undefined}),signal:AbortSignal.timeout(10000)});
+    body:JSON.stringify({action,participantId,ticket,words:action==="submit"?words:undefined}),signal:AbortSignal.timeout(10000)});
    const data=await res.json();
    if(!res.ok){
      if(["ALREADY_DRAWN","ALREADY_SUBMITTED"].includes(data.error))setTimeout(()=>request("status"),50);
      return message(errors[data.error]||"暂时无法确认，正在等待同步。");
+   }
+   if(action==="owner"){
+     if(typeof data.owner!=="string")throw Error("owner");
+     owner=data.owner;
+     try{sessionStorage.setItem("opened."+participantId,"1")}catch{}
+     return;
    }
    if(data.me!==selected().textContent)throw Error("identity");
       if(action==="submit"||action==="draw"){
@@ -102,18 +125,22 @@ async function request(action){
      if(!matchMedia("(prefers-reduced-motion: reduce)").matches)await new Promise(r=>setTimeout(r,820));
      $("parcel").className="";
    }
-   state=data;try{sessionStorage.setItem(sessionKey,participantId)}catch{}message("");
+   state=data;try{sessionStorage.setItem(sessionKey,participantId);
+     if(state.keyword&&!owner&&!restoring&&sessionStorage.getItem("opened."+participantId)){
+       restoring=true;setTimeout(()=>request("owner"),0)
+     }
+   }catch{}message("");
    if(state.submitted){words.length=0;$("word").value=""}
- }catch{message("连接中断，请稍后重试。重新选择头像可以找回结果。")}
+ }catch{message("连接中断，请稍后重试。请用专属链接重试。")}
  finally{refreshing=false;busy=false;render()}
 }
 $("login").onsubmit=e=>{e.preventDefault();request("status")};
 $("exit").onclick=()=>{
  if((words.length||$("word").value)&&!confirm("切换身份会清空未封存的草稿，确定切换吗？"))return;
- try{sessionStorage.removeItem(sessionKey)}catch{}
+ try{sessionStorage.removeItem(accessKey);sessionStorage.removeItem(sessionKey);sessionStorage.removeItem("opened."+participantId)}catch{}
  $("word").value="";location.reload();
 };
-try{participantId=sessionStorage.getItem(sessionKey)}catch{}
+$("owner").onclick=()=>request("owner");
 if(selected())request("status");
 $("add").onclick=()=>{
  const w=$("word").value.normalize("NFKC").trim();

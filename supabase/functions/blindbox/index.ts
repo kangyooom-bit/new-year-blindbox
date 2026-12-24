@@ -20,9 +20,12 @@ Deno.serve(async req => {
   if(!req.headers.get("content-type")?.startsWith("application/json") ||
     Number(req.headers.get("content-length") ?? Infinity)>4096) return fail("BAD_REQUEST");
   try {
-    const {participantId,action,words}=await req.json().catch(()=>null) ?? {};
+    const {participantId,action,words,ticket}=await req.json().catch(()=>null) ?? {};
     if(!["suzhen","xiner","momo"].includes(participantId)) return fail("INVALID_ID");
-    if(!["submit","draw","status"].includes(action)) return fail("BAD_REQUEST");
+    if(typeof ticket!=="string"||!/^[0-9a-f]{32}$/.test(ticket))return fail("INVALID_ID",401);
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ticket));
+    const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+    if(!["submit","draw","status","owner"].includes(action)) return fail("BAD_REQUEST");
     let clean:string[]|null=null;
     if(action==="submit"){
       if(!Array.isArray(words)||words.length<3||words.length>5||words.some(w=>typeof w!=="string")) return fail("INVALID_WORDS");
@@ -31,13 +34,14 @@ Deno.serve(async req => {
       if(new Set(clean.map(w=>w.toLowerCase())).size!==clean.length) return fail("DUPLICATE_WORD");
     }
     const res=await fetch(endpoint,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
-      body:JSON.stringify({p_id:participantId,p_action:action,p_words:clean})});
+      body:JSON.stringify({p_id:participantId+":"+hash,p_action:action,p_words:clean})});
     const data=await res.json();
     if(!res.ok){
       if(data.code==="23505") return fail("CONFLICT",409);
       if(known.includes(data.message)) return fail(data.message,data.message==="INVALID_ID"?401:409);
       return fail("SERVER_ERROR",503);
     }
+    if(action==="owner")return Response.json({owner:data.owner},{headers});
     const {me,submitted,completed,keyword,progress}=data;
     return Response.json({me,submitted,completed,keyword,progress},{headers});
   }catch{return fail("SERVER_ERROR",503)}
