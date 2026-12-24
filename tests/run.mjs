@@ -19,8 +19,8 @@ globalThis.fetch=async (_,opts)=>{
  catch(e){return Response.json({message:e.message,code:e.code},{status:400})}
 };
 await import("../supabase/functions/blindbox/index.ts");
-async function call(i,action,words,ticket=codes[i]){
- Date.now=()=>++tick*60000; const body=JSON.stringify({ticket,participantId:["suzhen","xiner","momo"][i]??"unknown",action,words});
+async function call(i,action,words){
+ Date.now=()=>++tick*60000; const body=JSON.stringify({participantId:["suzhen","xiner","momo"][i]??"unknown",action,words});
  const r=await handler(new Request("https://test.invalid",{body,method:"POST",headers:{origin:"https://test.invalid","content-type":"application/json","content-length":String(Buffer.byteLength(body))}}));
  const data=await r.json();
  assert.deepEqual(Object.keys(data).sort(),r.ok?action==="owner"?["owner"]:["completed","keyword","me","progress","submitted"]:["error"]);
@@ -89,13 +89,6 @@ for(const submit of orders){
    }
    for(const k of order){
      assert.equal((await call(k,"owner")).owner,names[Number(expected[k][0])]);
-     for(const j of order.filter(j=>j!==k)){
-       for(const action of ["status","owner"]){
-         await db.exec("savepoint denied");
-         assert.equal((await call(j,action,null,codes[k])).error,"INVALID_ID");
-         await db.exec("rollback to denied");
-       }
-     }
    }
    cases++;
   }

@@ -142,7 +142,7 @@ begin
   if p_action='submit' then
     perform id from public.participants order by id for update;
   end if;
-  select id into who from public.participants where access_code_hash=split_part(p_id,':',2) and display_name=case split_part(p_id,':',1) when 'suzhen' then '素珍' when 'xiner' then '欣儿' when 'momo' then '沫沫' end for update;
+  select id into who from public.participants where display_name=case p_id when 'suzhen' then '素珍' when 'xiner' then '欣儿' when 'momo' then '沫沫' end for update;
   if not found then raise exception 'INVALID_ID'; end if;
   if p_action='submit' then
     perform public.submit_keywords(who,p_words);

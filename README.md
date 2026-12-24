@@ -1,7 +1,7 @@
-# 新年好运盲盒 V1.2
+# 新年好运盲盒 · 头像揭晓版
 
-已完成抽取的三人活动。通过本人专属链接进入，凭据从地址片段读入当前标签页后移除。请勿分享链接或共用浏览器会话，退出后需重新打开专属链接。通用网址和昵称不能访问结果。旧版的头像自选入口已停用。
+公共网址 https://kangyooom-bit.github.io/new-year-blindbox/
 
-status 仅返回本人结果和集体投稿状态。owner 需同一凭据及三条揭晓记录，仅返回该关键词作者昵称。刷新通过会话中的已查看标记重新请求。三人循环只有两种，知道自己一对就可以推断其余方向。
+三人熟人自选身份，任何能打开页面的人均可选择任意头像。请仅在三人之间分享。status 不返回作者，owner 在三人都拆盒后返回所选头像对应的作者昵称。刷新时按标签页内标记恢复。
 
-从 V1.1 升级只执行 owner_migration.sql，再部署 blindbox 和 docs。不得初始化已有正式数据。Node 24 安装 @electric-sql/pglite@0.6.4 后运行 node tests/run.mjs，使用独立内存数据库。
+增量更新只运行 owner_migration.sql，部署 blindbox 和 docs，不重置数据。使用 Node 24 和 @electric-sql/pglite 0.6.4 运行 node tests/run.mjs 验证隔离数据。

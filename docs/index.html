@@ -7,7 +7,7 @@
 <body><main>
 <div class="scene"><img id="hero" src="hero.png" alt="新年好运盲盒 · 三个女孩走向雪中的礼物铺"></div>
 <article>
-<header><span>✧　2027 · 新年礼物铺　✧</span><button hidden id="exit">退出</button></header>
+<header><span>✧　2027 · 新年礼物铺　✧</span><button hidden id="exit">切换身份</button></header>
 <section id="choose">
 <h1>今天，谁来挑礼物？</h1>
 <p id="hello" aria-live="polite">点一点你的背影，认领自己的礼物盒。</p>
@@ -17,7 +17,7 @@
 <button type="button" class="person" data-id="momo"><img class="avatar" src="momo.png" alt="沫沫的绘本背影"><b>沫沫</b></button>
 </div>
 <form id="login"><div class="row"><button class="primary" disabled>确认进入</button></div></form>
-<p class="fine">请使用自己的专属链接查看礼物，请勿转发。</p></section>
+<p class="fine">请选自己的头像，看看谁为你写下了新年关键词。</p></section>
 <section hidden id="game">
 <h1 id="title"></h1><p id="hint" aria-live="polite"></p>
 <div id="parcel" aria-hidden="true"><div class="lid"><i></i></div><b>♥</b></div>
@@ -35,4 +35,4 @@
 </article></main>
 <div id="msg" role="status"></div>
 <dialog id="preview"><img alt="关键词纪念卡"><p>也可以长按图片保存</p><a id="download">下载 PNG</a><button onclick="this.closest('dialog').close()">关闭</button></dialog>
-<script src="app.js?v=12"></script></body></html>
+<script src="app.js?v=13"></script></body></html>
